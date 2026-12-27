@@ -405,13 +405,14 @@ function ystoreStartDownload(url, btn) {
     } else {
       clearInterval(timer);
       if (btn) btn.innerText = "Downloading...";
-      const a = document.createElement("a");
-      a.href = url;
-      a.setAttribute("download", "");
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      let dlFrame = document.getElementById("ystore_dl_frame");
+      if (!dlFrame) {
+        dlFrame = document.createElement("iframe");
+        dlFrame.id = "ystore_dl_frame";
+        dlFrame.style.display = "none";
+        document.body.appendChild(dlFrame);
+      }
+      dlFrame.src = url;
       setTimeout(() => {
         if (btn) {
           btn.innerText = origText;
