@@ -125,7 +125,13 @@
         <button class="tab" data-cat="Media">Media</button>
         <button class="tab" data-cat="Games">Games</button>
       </div>
-      <div id="appsContainer"></div>
+      <div id="appsContainer">
+        <div class="empty-state">
+          <div class="empty-logo"><span class="y-red">Y</span><span class="s-green">S</span></div>
+          <h2>Loading YStore...</h2>
+          <p>Syncing apps globally...</p>
+        </div>
+      </div>
     </div>
     <div id="detailView" class="detail-view">
       <button class="back-btn" id="backHomeBtn">← Back to YStore</button>
@@ -176,7 +182,7 @@
         <div class="field"><label>Screenshot URLs (comma-separated, optional)</label><input type="text" id="aShots" placeholder="https://...1.jpg, https://...2.jpg" /></div>
         <div class="field"><label>What's New (Changelog)</label><textarea id="aWhatsNew" rows="2" placeholder="- Bug fixes & improvements"></textarea></div>
         <div class="field"><label>About / Description *</label><textarea id="aDesc" rows="3" placeholder="App details..." required></textarea></div>
-        <button type="submit" class="install-btn" style="margin-bottom:0;">Publish to YStore</button>
+        <button type="submit" class="install-btn" style="margin-bottom:0;" id="publishBtn">Publish Globally to YStore</button>
       </form>
       <div class="admin-list" id="adminAppList"></div>
     </div>
@@ -186,10 +192,13 @@
     <div><span class="y-red">Y</span><span class="s-green">Store</span> — Official App Distribution Platform</div>
     <span class="from-tazro">FROM TAZRO</span>
   </footer>
+
   <script>
+    // === YAHAN APNA FIREBASE REALTIME DATABASE URL PASTE KAREIN ===
+    const FIREBASE_DB_URL = "YOUR_FIREBASE_DB_URL";
     const ADMIN_PASS = "YStore@tafa";
-    const STORAGE_KEY = "ystore_apps_v1";
-    let apps = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    let apps = [];
     let activeCat = "All", tapCount = 0, tapTimer = null;
     const appsContainer = document.getElementById("appsContainer");
     const homeView = document.getElementById("homeView");
@@ -199,16 +208,37 @@
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg; t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+      setTimeout(() => t.classList.remove("show"), 2400);
     }
-    function saveApps() { localStorage.setItem(STORAGE_KEY, JSON.stringify(apps)); }
+
+    function dbEndpoint(path = "") {
+      return `${FIREBASE_DB_URL.replace(/\/$/, "")}/ystore_apps${path}.json`;
+    }
+
+    async function fetchApps() {
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("YOUR_FIREBASE")) {
+        appsContainer.innerHTML = `<div class="empty-state"><div class="empty-logo"><span class="y-red">Y</span><span class="s-green">S</span></div><h2>Firebase Not Connected</h2><p>Set your <strong>FIREBASE_DB_URL</strong> in <code>index.html</code> to sync globally.</p></div>`;
+        return;
+      }
+      try {
+        const res = await fetch(dbEndpoint());
+        const data = await res.json();
+        apps = data ? Object.keys(data).map(k => ({ ...data[k], id: k })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+        renderApps();
+        if (document.getElementById("adminModal").classList.contains("open")) renderAdminList();
+      } catch (e) {
+        appsContainer.innerHTML = `<div class="empty-state"><h2>Connection Error</h2><p>Unable to load apps. Please check your internet or Firebase rules.</p></div>`;
+      }
+    }
+
     function getIconHtml(app, cls) {
       if (app.icon && app.icon.trim()) return `<img class="${cls}" src="${app.icon.trim()}" alt="${app.name}" onerror="this.style.display='none';" />`;
       return `<div class="${cls}">${(app.name || "YS").slice(0,2).toUpperCase()}</div>`;
     }
+
     function renderApps() {
       const q = searchInput.value.trim().toLowerCase();
-      const filtered = apps.filter(a => (activeCat === "All" || a.category === activeCat) && (!q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)));
+      const filtered = apps.filter(a => (activeCat === "All" || a.category === activeCat) && (!q || (a.name || "").toLowerCase().includes(q) || (a.desc || "").toLowerCase().includes(q)));
       if (apps.length === 0) {
         appsContainer.innerHTML = `<div class="empty-state"><div class="empty-logo"><span class="y-red">Y</span><span class="s-green">S</span></div><h2>No Apps Uploaded Yet</h2><p>Apps will appear here as soon as they are published to <strong><span class="y-red">Y</span><span class="s-green">Store</span></strong>.</p></div>`;
         return;
@@ -225,14 +255,24 @@
         });
       });
     }
-    function bumpDownload(id) {
+
+    async function bumpDownload(id) {
       const app = apps.find(x => x.id === id);
       if (!app) return;
-      app.downloads = (app.downloads || 0) + 1;
-      saveApps();
-      if (detailView.classList.contains("open")) document.getElementById("dDownloads").textContent = app.downloads;
-      renderApps(); showToast("Download started!");
+      const newCount = (app.downloads || 0) + 1;
+      app.downloads = newCount;
+      if (detailView.classList.contains("open")) document.getElementById("dDownloads").textContent = newCount;
+      renderApps();
+      showToast("Download started!");
+      try {
+        await fetch(dbEndpoint(`/${id}/downloads`), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newCount)
+        });
+      } catch (e) {}
     }
+
     function openDetail(app) {
       document.getElementById("dIcon").outerHTML = getIconHtml(app, "detail-icon").replace('class="detail-icon"', 'id="dIcon" class="detail-icon"');
       document.getElementById("dName").textContent = app.name;
@@ -251,6 +291,7 @@
       } else { shotsEl.innerHTML = ""; shotsEl.style.display = "none"; }
       homeView.style.display = "none"; detailView.classList.add("open"); window.scrollTo(0, 0);
     }
+
     function closeDetail() { detailView.classList.remove("open"); homeView.style.display = "block"; }
     document.getElementById("backHomeBtn").addEventListener("click", closeDetail);
     document.getElementById("homeBrand").addEventListener("click", closeDetail);
@@ -278,30 +319,59 @@
         renderAdminList(); document.getElementById("adminModal").classList.add("open");
       } else { document.getElementById("passError").style.display = "block"; }
     });
-    document.getElementById("uploadForm").addEventListener("submit", e => {
+
+    document.getElementById("uploadForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true; btn.textContent = "Publishing...";
       const shotsRaw = document.getElementById("aShots").value.trim();
       const newApp = {
-        id: "app_" + Date.now(), name: document.getElementById("aName").value.trim(),
-        category: document.getElementById("aCat").value, version: document.getElementById("aVersion").value.trim(),
-        size: document.getElementById("aSize").value.trim(), dev: document.getElementById("aDev").value.trim() || "Tafajjul Ansari",
-        url: document.getElementById("aUrl").value.trim(), icon: document.getElementById("aIcon").value.trim(),
-        shots: shotsRaw ? shotsRaw.split(",").filter(Boolean) : [], whatsNew: document.getElementById("aWhatsNew").value.trim(),
-        desc: document.getElementById("aDesc").value.trim(), downloads: 0
+        name: document.getElementById("aName").value.trim(),
+        category: document.getElementById("aCat").value,
+        version: document.getElementById("aVersion").value.trim(),
+        size: document.getElementById("aSize").value.trim(),
+        dev: document.getElementById("aDev").value.trim() || "Tafajjul Ansari",
+        url: document.getElementById("aUrl").value.trim(),
+        icon: document.getElementById("aIcon").value.trim(),
+        shots: shotsRaw ? shotsRaw.split(",").filter(Boolean) : [],
+        whatsNew: document.getElementById("aWhatsNew").value.trim(),
+        desc: document.getElementById("aDesc").value.trim(),
+        downloads: 0,
+        createdAt: Date.now()
       };
-      apps.unshift(newApp); saveApps(); renderApps(); renderAdminList();
-      e.target.reset(); document.getElementById("aDev").value = "Tafajjul Ansari";
-      showToast(newApp.name + " published to YStore!");
+      try {
+        await fetch(dbEndpoint(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newApp)
+        });
+        e.target.reset();
+        document.getElementById("aDev").value = "Tafajjul Ansari";
+        showToast(newApp.name + " published globally!");
+        await fetchApps();
+      } catch (err) {
+        showToast("Upload failed!");
+      }
+      btn.disabled = false; btn.textContent = "Publish Globally to YStore";
     });
+
     function renderAdminList() {
       const list = document.getElementById("adminAppList");
       if (apps.length === 0) { list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;text-align:center;">No apps published yet.</div>`; return; }
-      list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;margin-bottom:8px;">Published Apps (${apps.length})</div>` + apps.map(a => `<div class="admin-item"><span><strong>${a.name}</strong> (${a.version})</span><button class="btn-del" onclick="deleteApp('${a.id}')">Delete</button></div>`).join("");
+      list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;margin-bottom:8px;">Global Apps (${apps.length})</div>` + apps.map(a => `<div class="admin-item"><span><strong>${a.name}</strong> (${a.version})</span><button class="btn-del" onclick="deleteApp('${a.id}')">Delete</button></div>`).join("");
     }
-    function deleteApp(id) {
-      apps = apps.filter(a => a.id !== id); saveApps(); renderApps(); renderAdminList(); showToast("App removed.");
+
+    async function deleteApp(id) {
+      try {
+        await fetch(dbEndpoint(`/${id}`), { method: "DELETE" });
+        showToast("App deleted globally.");
+        await fetchApps();
+      } catch (e) {
+        showToast("Delete failed.");
+      }
     }
-    renderApps();
+
+    fetchApps();
   </script>
 </body>
 </html>
