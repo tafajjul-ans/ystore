@@ -193,9 +193,14 @@
     <span class="from-tazro">FROM TAZRO</span>
   </footer>
 
-  <script>
-    // === YAHAN APNA FIREBASE REALTIME DATABASE URL PASTE KAREIN ===
-    const FIREBASE_DB_URL = "YOUR_FIREBASE_DB_URL";
+  <script type="module">
+    import { firebaseConfig } from "./config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getDatabase, ref, onValue, push, remove, runTransaction } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const appsRef = ref(db, "ystore_apps");
     const ADMIN_PASS = "YStore@tafa";
 
     let apps = [];
@@ -211,30 +216,19 @@
       setTimeout(() => t.classList.remove("show"), 2400);
     }
 
-    function dbEndpoint(path = "") {
-      return `${FIREBASE_DB_URL.replace(/\/$/, "")}/ystore_apps${path}.json`;
+    function getIconHtml(item, cls) {
+      if (item.icon && item.icon.trim()) return `<img class="${cls}" src="${item.icon.trim()}" alt="${item.name}" onerror="this.style.display='none';" />`;
+      return `<div class="${cls}">${(item.name || "YS").slice(0,2).toUpperCase()}</div>`;
     }
 
-    async function fetchApps() {
-      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("YOUR_FIREBASE")) {
-        appsContainer.innerHTML = `<div class="empty-state"><div class="empty-logo"><span class="y-red">Y</span><span class="s-green">S</span></div><h2>Firebase Not Connected</h2><p>Set your <strong>FIREBASE_DB_URL</strong> in <code>index.html</code> to sync globally.</p></div>`;
-        return;
-      }
-      try {
-        const res = await fetch(dbEndpoint());
-        const data = await res.json();
-        apps = data ? Object.keys(data).map(k => ({ ...data[k], id: k })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
-        renderApps();
-        if (document.getElementById("adminModal").classList.contains("open")) renderAdminList();
-      } catch (e) {
-        appsContainer.innerHTML = `<div class="empty-state"><h2>Connection Error</h2><p>Unable to load apps. Please check your internet or Firebase rules.</p></div>`;
-      }
-    }
-
-    function getIconHtml(app, cls) {
-      if (app.icon && app.icon.trim()) return `<img class="${cls}" src="${app.icon.trim()}" alt="${app.name}" onerror="this.style.display='none';" />`;
-      return `<div class="${cls}">${(app.name || "YS").slice(0,2).toUpperCase()}</div>`;
-    }
+    onValue(appsRef, (snapshot) => {
+      const data = snapshot.val();
+      apps = data ? Object.keys(data).map(k => ({ ...data[k], id: k })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+      renderApps();
+      if (document.getElementById("adminModal").classList.contains("open")) renderAdminList();
+    }, () => {
+      appsContainer.innerHTML = `<div class="empty-state"><h2>Database Not Ready</h2><p>Make sure Realtime Database is enabled in Firebase Console (Test Mode).</p></div>`;
+    });
 
     function renderApps() {
       const q = searchInput.value.trim().toLowerCase();
@@ -247,46 +241,43 @@
         appsContainer.innerHTML = `<div class="empty-state"><h2>No results found</h2><p>Try a different search or category.</p></div>`;
         return;
       }
-      appsContainer.innerHTML = `<div class="app-grid">${filtered.map(app => `<div class="app-card" data-id="${app.id}">${getIconHtml(app, "app-icon")}<div class="app-info"><h3>${app.name}</h3><div class="app-meta">${app.category} &bull; ${app.version}</div><div class="app-mini-stats"><span>${app.size}</span><span>&bull;</span><span>${app.downloads || 0} DL</span></div></div><a class="btn-pill" href="${app.url}" download onclick="event.stopPropagation(); bumpDownload('${app.id}')">Get</a></div>`).join("")}</div>`;
+      appsContainer.innerHTML = `<div class="app-grid">${filtered.map(item => `<div class="app-card" data-id="${item.id}">${getIconHtml(item, "app-icon")}<div class="app-info"><h3>${item.name}</h3><div class="app-meta">${item.category} &bull; ${item.version}</div><div class="app-mini-stats"><span>${item.size}</span><span>&bull;</span><span>${item.downloads || 0} DL</span></div></div><a class="btn-pill" href="${item.url}" download data-dl="${item.id}">Get</a></div>`).join("")}</div>`;
+
       document.querySelectorAll(".app-card").forEach(card => {
         card.addEventListener("click", () => {
-          const app = apps.find(x => x.id === card.dataset.id);
-          if (app) openDetail(app);
+          const item = apps.find(x => x.id === card.dataset.id);
+          if (item) openDetail(item);
+        });
+      });
+
+      document.querySelectorAll("[data-dl]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          bumpDownload(btn.dataset.dl);
         });
       });
     }
 
-    async function bumpDownload(id) {
-      const app = apps.find(x => x.id === id);
-      if (!app) return;
-      const newCount = (app.downloads || 0) + 1;
-      app.downloads = newCount;
-      if (detailView.classList.contains("open")) document.getElementById("dDownloads").textContent = newCount;
-      renderApps();
+    function bumpDownload(id) {
       showToast("Download started!");
-      try {
-        await fetch(dbEndpoint(`/${id}/downloads`), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(newCount)
-        });
-      } catch (e) {}
+      runTransaction(ref(db, `ystore_apps/${id}/downloads`), (curr) => (curr || 0) + 1);
     }
 
-    function openDetail(app) {
-      document.getElementById("dIcon").outerHTML = getIconHtml(app, "detail-icon").replace('class="detail-icon"', 'id="dIcon" class="detail-icon"');
-      document.getElementById("dName").textContent = app.name;
-      document.getElementById("dDev").textContent = app.dev || "Tafajjul Ansari";
-      document.getElementById("dVersion").textContent = app.version;
-      document.getElementById("dSize").textContent = app.size;
-      document.getElementById("dDownloads").textContent = app.downloads || 0;
-      document.getElementById("dWhatsNew").textContent = app.whatsNew || "Initial release on YStore.";
-      document.getElementById("dDesc").textContent = app.desc;
+    function openDetail(item) {
+      document.getElementById("dIcon").outerHTML = getIconHtml(item, "detail-icon").replace('class="detail-icon"', 'id="dIcon" class="detail-icon"');
+      document.getElementById("dName").textContent = item.name;
+      document.getElementById("dDev").textContent = item.dev || "Tafajjul Ansari";
+      document.getElementById("dVersion").textContent = item.version;
+      document.getElementById("dSize").textContent = item.size;
+      document.getElementById("dDownloads").textContent = item.downloads || 0;
+      document.getElementById("dWhatsNew").textContent = item.whatsNew || "Initial release on YStore.";
+      document.getElementById("dDesc").textContent = item.desc;
       const dlBtn = document.getElementById("dDownloadBtn");
-      dlBtn.href = app.url; dlBtn.onclick = () => bumpDownload(app.id);
+      dlBtn.href = item.url;
+      dlBtn.onclick = () => bumpDownload(item.id);
       const shotsEl = document.getElementById("dShots");
-      if (app.shots && app.shots.length > 0) {
-        shotsEl.innerHTML = app.shots.map(s => `<img class="shot-img" src="${s.trim()}" alt="Screenshot" />`).join("");
+      if (item.shots && item.shots.length > 0) {
+        shotsEl.innerHTML = item.shots.map(s => `<img class="shot-img" src="${s.trim()}" alt="Screenshot" />`).join("");
         shotsEl.style.display = "flex";
       } else { shotsEl.innerHTML = ""; shotsEl.style.display = "none"; }
       homeView.style.display = "none"; detailView.classList.add("open"); window.scrollTo(0, 0);
@@ -340,17 +331,12 @@
         createdAt: Date.now()
       };
       try {
-        await fetch(dbEndpoint(), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(newApp)
-        });
+        await push(appsRef, newApp);
         e.target.reset();
         document.getElementById("aDev").value = "Tafajjul Ansari";
         showToast(newApp.name + " published globally!");
-        await fetchApps();
       } catch (err) {
-        showToast("Upload failed!");
+        showToast("Upload failed! Check Firebase rules.");
       }
       btn.disabled = false; btn.textContent = "Publish Globally to YStore";
     });
@@ -358,20 +344,18 @@
     function renderAdminList() {
       const list = document.getElementById("adminAppList");
       if (apps.length === 0) { list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;text-align:center;">No apps published yet.</div>`; return; }
-      list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;margin-bottom:8px;">Global Apps (${apps.length})</div>` + apps.map(a => `<div class="admin-item"><span><strong>${a.name}</strong> (${a.version})</span><button class="btn-del" onclick="deleteApp('${a.id}')">Delete</button></div>`).join("");
+      list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;margin-bottom:8px;">Global Apps (${apps.length})</div>` + apps.map(a => `<div class="admin-item"><span><strong>${a.name}</strong> (${a.version})</span><button class="btn-del" data-del="${a.id}">Delete</button></div>`).join("");
+      list.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try {
+            await remove(ref(db, `ystore_apps/${btn.dataset.del}`));
+            showToast("App deleted globally.");
+          } catch (e) {
+            showToast("Delete failed.");
+          }
+        });
+      });
     }
-
-    async function deleteApp(id) {
-      try {
-        await fetch(dbEndpoint(`/${id}`), { method: "DELETE" });
-        showToast("App deleted globally.");
-        await fetchApps();
-      } catch (e) {
-        showToast("Delete failed.");
-      }
-    }
-
-    fetchApps();
   </script>
 </body>
 </html>
