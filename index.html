@@ -357,5 +357,45 @@
       });
     }
   </script>
+
+<script>
+function ystoreStartDownload(url, btn) {
+  if (!url) return;
+  if (btn && btn.dataset.busy === "1") return;
+  let count = 5;
+  const origText = btn ? btn.innerText : "Download APK";
+  if (btn) {
+    btn.dataset.busy = "1";
+    btn.disabled = true;
+    btn.style.opacity = "0.85";
+    btn.innerText = "Starting in " + count + "s...";
+  }
+  const timer = setInterval(() => {
+    count--;
+    if (count > 0) {
+      if (btn) btn.innerText = "Starting in " + count + "s...";
+    } else {
+      clearInterval(timer);
+      if (btn) btn.innerText = "Downloading...";
+      const a = document.createElement("a");
+      a.href = url;
+      a.setAttribute("download", "");
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => {
+        if (btn) {
+          btn.innerText = origText;
+          btn.disabled = false;
+          btn.style.opacity = "1";
+          btn.dataset.busy = "0";
+        }
+      }, 2500);
+    }
+  }, 1000);
+}
+</script>
+
 </body>
 </html>
