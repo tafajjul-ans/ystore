@@ -196,11 +196,12 @@
   <script type="module">
     import { firebaseConfig } from "./config.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getDatabase, ref, onValue, push, remove, runTransaction } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+    import { getDatabase, ref, onValue, push, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const appsRef = ref(db, "ystore_apps");
+    let editingId = null;
     const ADMIN_PASS = "YStore@tafa";
 
     let apps = [];
@@ -316,7 +317,7 @@
       const btn = document.getElementById("publishBtn");
       btn.disabled = true; btn.textContent = "Publishing...";
       const shotsRaw = document.getElementById("aShots").value.trim();
-      const newApp = {
+      const appData = {
         name: document.getElementById("aName").value.trim(),
         category: document.getElementById("aCat").value,
         version: document.getElementById("aVersion").value.trim(),
@@ -324,19 +325,25 @@
         dev: document.getElementById("aDev").value.trim() || "Tafajjul Ansari",
         url: document.getElementById("aUrl").value.trim(),
         icon: document.getElementById("aIcon").value.trim(),
-        shots: shotsRaw ? shotsRaw.split(",").filter(Boolean) : [],
+        shots: shotsRaw ? shotsRaw.split(",").map(s => s.trim()).filter(Boolean) : [],
         whatsNew: document.getElementById("aWhatsNew").value.trim(),
-        desc: document.getElementById("aDesc").value.trim(),
-        downloads: 0,
-        createdAt: Date.now()
+        desc: document.getElementById("aDesc").value.trim()
       };
       try {
-        await push(appsRef, newApp);
+        if (editingId) {
+          await update(ref(db, "ystore_apps/" + editingId), appData);
+          showToast(appData.name + " updated globally!");
+          editingId = null;
+        } else {
+          appData.downloads = 0;
+          appData.createdAt = Date.now();
+          await push(appsRef, appData);
+          showToast(appData.name + " published globally!");
+        }
         e.target.reset();
         document.getElementById("aDev").value = "Tafajjul Ansari";
-        showToast(newApp.name + " published globally!");
       } catch (err) {
-        showToast("Upload failed! Check Firebase rules.");
+        showToast(editingId ? "Update failed! Check Firebase rules." : "Upload failed! Check Firebase rules.");
       }
       btn.disabled = false; btn.textContent = "Publish Globally to YStore";
     });
@@ -344,7 +351,28 @@
     function renderAdminList() {
       const list = document.getElementById("adminAppList");
       if (apps.length === 0) { list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;text-align:center;">No apps published yet.</div>`; return; }
-      list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;margin-bottom:8px;">Global Apps (${apps.length})</div>` + apps.map(a => `<div class="admin-item"><span><strong>${a.name}</strong> (${a.version})</span><button class="btn-del" data-del="${a.id}">Delete</button></div>`).join("");
+      list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;margin-bottom:8px;">Global Apps (${apps.length})</div>` + apps.map(a => `<div class="admin-item"><span><strong>${a.name}</strong> (${a.version})</span><span style="display:flex;gap:6px;"><button class="btn-edit" style="background:#3f3f46;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;" data-edit="${a.id}">Edit</button><button class="btn-del" data-del="${a.id}">Delete</button></span></div>`).join("");
+      list.querySelectorAll("[data-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = apps.find(x => x.id === btn.dataset.edit);
+          if (!item) return;
+          editingId = item.id;
+          document.getElementById("aName").value = item.name || "";
+          document.getElementById("aCat").value = item.category || "Apps";
+          document.getElementById("aVersion").value = item.version || "";
+          document.getElementById("aSize").value = item.size || "";
+          document.getElementById("aDev").value = item.dev || "Tafajjul Ansari";
+          document.getElementById("aUrl").value = item.url || "";
+          document.getElementById("aIcon").value = item.icon || "";
+          document.getElementById("aShots").value = Array.isArray(item.shots) ? item.shots.join(", ") : "";
+          document.getElementById("aWhatsNew").value = item.whatsNew || "";
+          document.getElementById("aDesc").value = item.desc || "";
+          document.getElementById("publishBtn").textContent = "Update App in YStore";
+          const modal = document.getElementById("adminModal");
+          if (modal) modal.scrollTop = 0;
+          showToast("Editing " + item.name);
+        });
+      });
       list.querySelectorAll("[data-del]").forEach(btn => {
         btn.addEventListener("click", async () => {
           try {
