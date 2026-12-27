@@ -18,575 +18,92 @@
       --green: #22c55e;
       --green-dark: #16a34a;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    input, textarea, select {
-      user-select: text;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, textarea, select { user-select: text; }
     body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; background: var(--bg); color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      min-height: 100vh; display: flex; flex-direction: column;
     }
-
-    /* Header */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(0,0,0,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 10px 14px;
     }
-
-    .nav-wrap {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
+    .nav-wrap { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: #111113;
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 19px;
-      letter-spacing: -1px;
-      box-shadow: 0 2px 12px rgba(34, 197, 94, 0.12);
+      width: 38px; height: 38px; border-radius: 10px;
+      background: #111113; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 19px; letter-spacing: -1px;
     }
-
     .y-red { color: var(--red); }
     .s-green { color: var(--green); }
-
-    .brand-name {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.4px;
-    }
-
+    .brand-name { font-size: 20px; font-weight: 900; letter-spacing: -0.4px; }
     .search-bar {
-      flex: 1;
-      max-width: 420px;
-      display: flex;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      gap: 8px;
+      flex: 1; max-width: 420px; display: flex; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; gap: 8px;
     }
-
-    .search-trigger {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 16px;
-      padding: 4px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .search-bar input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text);
-      font-size: 14px;
-    }
-
-    /* Main */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-
-    /* Category Tabs (Play Store style) */
-    .tabs {
-      display: flex;
-      gap: 18px;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-      scrollbar-width: none;
-    }
-
+    .search-trigger { background: none; border: none; color: var(--muted); font-size: 16px; padding: 4px; cursor: pointer; }
+    .search-bar input { width: 100%; background: transparent; border: none; outline: none; color: var(--text); font-size: 14px; }
+    main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 14px; }
+    .tabs { display: flex; gap: 18px; overflow-x: auto; border-bottom: 1px solid var(--border); margin-bottom: 16px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
-
-    .tab {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 10px 2px;
-      position: relative;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .tab.active {
-      color: var(--green);
-    }
-
-    .tab.active::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 3px;
-      border-radius: 3px 3px 0 0;
-      background: var(--green);
-    }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 64px 20px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 20px;
-      margin-top: 10px;
-    }
-
-    .empty-logo {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: #141416;
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      font-weight: 900;
-      letter-spacing: -1.5px;
-    }
-
-    .empty-state h2 {
-      margin: 0 0 8px;
-      font-size: 18px;
-    }
-
-    .empty-state p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    /* App Grid */
-    .app-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 12px;
-    }
-
-    .app-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      cursor: pointer;
-      transition: transform 0.12s, border-color 0.2s;
-    }
-
-    .app-card:active {
-      transform: scale(0.985);
-      border-color: #3f3f46;
-    }
-
-    .app-icon {
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      object-fit: cover;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 20px;
-      color: var(--green);
-    }
-
-    .app-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .app-info h3 {
-      margin: 0 0 3px;
-      font-size: 15px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .app-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .app-mini-stats {
-      font-size: 11px;
-      color: #d4d4d8;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-pill {
-      background: var(--green);
-      color: #000;
-      border: none;
-      border-radius: 999px;
-      padding: 7px 16px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
-
-    /* Full Play Store Detail View */
-    .detail-view {
-      display: none;
-    }
-
-    .detail-view.open {
-      display: block;
-    }
-
-    .back-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 16px;
-    }
-
-    .detail-head {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    .detail-icon {
-      width: 78px;
-      height: 78px;
-      border-radius: 18px;
-      object-fit: cover;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 900;
-      color: var(--green);
-      flex-shrink: 0;
-    }
-
-    .detail-title h1 {
-      margin: 0 0 4px;
-      font-size: 22px;
-    }
-
-    .detail-dev {
-      font-size: 13px;
-      color: var(--green);
-      font-weight: 600;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 0;
-      margin-bottom: 18px;
-      text-align: center;
-    }
-
-    .stat-item strong {
-      display: block;
-      font-size: 14px;
-    }
-
-    .stat-item span {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .install-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      background: var(--green);
-      color: #000;
-      border: none;
-      border-radius: 999px;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 800;
-      text-decoration: none;
-      cursor: pointer;
-      margin-bottom: 22px;
-    }
-
-    .install-btn:active {
-      background: var(--green-dark);
-    }
-
-    .section-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .section-box h3 {
-      margin: 0 0 8px;
-      font-size: 15px;
-    }
-
-    .section-box p {
-      margin: 0;
-      font-size: 13px;
-      color: #d4d4d8;
-      line-height: 1.55;
-      white-space: pre-line;
-    }
-
-    .shots-row {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
-
+    .tab { background: none; border: none; color: var(--muted); font-size: 14px; font-weight: 600; padding: 10px 2px; position: relative; cursor: pointer; white-space: nowrap; }
+    .tab.active { color: var(--green); }
+    .tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--green); }
+    .empty-state { text-align: center; padding: 64px 20px; background: var(--surface); border: 1px dashed var(--border); border-radius: 20px; margin-top: 10px; }
+    .empty-logo { width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 18px; background: #141416; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; letter-spacing: -1.5px; }
+    .empty-state h2 { margin: 0 0 8px; font-size: 18px; }
+    .empty-state p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .app-card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; cursor: pointer; }
+    .app-icon { width: 58px; height: 58px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: var(--green); }
+    .app-info { flex: 1; min-width: 0; }
+    .app-info h3 { margin: 0 0 3px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .app-mini-stats { font-size: 11px; color: #d4d4d8; display: flex; gap: 8px; align-items: center; }
+    .btn-pill { background: var(--green); color: #000; border: none; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: none; flex-shrink: 0; }
+    .detail-view { display: none; }
+    .detail-view.open { display: block; }
+    .back-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
+    .detail-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .detail-icon { width: 78px; height: 78px; border-radius: 18px; object-fit: cover; background: var(--surface-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: var(--green); flex-shrink: 0; }
+    .detail-title h1 { margin: 0 0 4px; font-size: 22px; }
+    .detail-dev { font-size: 13px; color: var(--green); font-weight: 600; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 12px 0; margin-bottom: 18px; text-align: center; }
+    .stat-item strong { display: block; font-size: 14px; }
+    .stat-item span { font-size: 11px; color: var(--muted); }
+    .install-btn { display: block; width: 100%; text-align: center; background: var(--green); color: #000; border: none; border-radius: 999px; padding: 13px; font-size: 15px; font-weight: 800; text-decoration: none; cursor: pointer; margin-bottom: 22px; }
+    .section-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .section-box h3 { margin: 0 0 8px; font-size: 15px; }
+    .section-box p { margin: 0; font-size: 13px; color: #d4d4d8; line-height: 1.55; white-space: pre-line; }
+    .shots-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
     .shots-row::-webkit-scrollbar { display: none; }
-
-    .shot-img {
-      height: 240px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .modal-head h3 {
-      margin: 0;
-      font-size: 17px;
-    }
-
-    .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .field {
-      margin-bottom: 11px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .field input, .field textarea, .field select {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-      font-family: inherit;
-    }
-
-    .field input:focus, .field textarea:focus {
-      border-color: var(--green);
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .error-msg {
-      color: var(--red);
-      font-size: 12px;
-      margin: 6px 0 0;
-      display: none;
-    }
-
-    .admin-list {
-      margin-top: 16px;
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-    }
-
-    .admin-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-
-    .btn-del {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--red);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #18181b;
-      border: 1px solid var(--green);
-      color: var(--text);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 200;
-      display: none;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      display: block;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 18px 14px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 24px;
-    }
-
-    .from-tazro {
-      display: block;
-      margin-top: 5px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      font-size: 11px;
-      color: var(--text);
-    }
+    .shot-img { height: 240px; border-radius: 12px; border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.85); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .close-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 16px; cursor: pointer; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field textarea, .field select { width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 13px; outline: none; font-family: inherit; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .error-msg { color: var(--red); font-size: 12px; margin: 6px 0 0; display: none; }
+    .admin-list { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .admin-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
+    .btn-del { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.35); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #18181b; border: 1px solid var(--green); color: var(--text); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200; display: none; white-space: nowrap; }
+    .toast.show { display: block; }
+    footer { border-top: 1px solid var(--border); padding: 18px 14px; text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+    .from-tazro { display: block; margin-top: 5px; font-weight: 800; letter-spacing: 2px; font-size: 11px; color: var(--text); }
   </style>
 </head>
 <body>
-
   <header>
     <div class="nav-wrap">
       <div class="brand" id="homeBrand">
@@ -594,15 +111,12 @@
         <div class="brand-name"><span class="y-red">Y</span><span class="s-green">Store</span></div>
       </div>
       <div class="search-bar">
-        <!-- Triple-tap on this search icon opens Secret Admin Panel -->
         <button class="search-trigger" id="searchIconBtn" title="Search">🔍</button>
         <input type="text" id="searchInput" placeholder="Search apps..." />
       </div>
     </div>
   </header>
-
   <main>
-    <!-- Home List View -->
     <div id="homeView">
       <div class="tabs" id="catTabs">
         <button class="tab active" data-cat="All">For You</button>
@@ -611,14 +125,10 @@
         <button class="tab" data-cat="Media">Media</button>
         <button class="tab" data-cat="Games">Games</button>
       </div>
-
       <div id="appsContainer"></div>
     </div>
-
-    <!-- Play Store Detail View -->
     <div id="detailView" class="detail-view">
       <button class="back-btn" id="backHomeBtn">← Back to YStore</button>
-
       <div class="detail-head">
         <div id="dIcon" class="detail-icon"></div>
         <div class="detail-title">
@@ -626,36 +136,20 @@
           <div class="detail-dev" id="dDev">Tafajjul Ansari</div>
         </div>
       </div>
-
       <div class="stats-row">
         <div class="stat-item"><strong id="dVersion">v1.0</strong><span>Version</span></div>
         <div class="stat-item"><strong id="dSize">--</strong><span>Size</span></div>
         <div class="stat-item"><strong id="dDownloads">0</strong><span>Downloads</span></div>
       </div>
-
       <a id="dDownloadBtn" class="install-btn" download>Download APK</a>
-
       <div id="dShots" class="shots-row"></div>
-
-      <div class="section-box">
-        <h3>What's New</h3>
-        <p id="dWhatsNew">Initial release on YStore.</p>
-      </div>
-
-      <div class="section-box">
-        <h3>About this app</h3>
-        <p id="dDesc"></p>
-      </div>
+      <div class="section-box"><h3>What's New</h3><p id="dWhatsNew">Initial release on YStore.</p></div>
+      <div class="section-box"><h3>About this app</h3><p id="dDesc"></p></div>
     </div>
   </main>
-
-  <!-- Secret Password Modal -->
   <div class="modal-backdrop" id="passModal">
     <div class="modal-card" style="max-width:340px;">
-      <div class="modal-head">
-        <h3>Admin Access</h3>
-        <button class="close-btn" data-close="passModal">✕</button>
-      </div>
+      <div class="modal-head"><h3>Admin Access</h3><button class="close-btn" data-close="passModal">✕</button></div>
       <div class="field">
         <label>Enter Admin Password</label>
         <input type="password" id="adminPassInput" placeholder="Password..." />
@@ -664,88 +158,39 @@
       <button class="install-btn" style="margin-bottom:0;" id="verifyPassBtn">Unlock Panel</button>
     </div>
   </div>
-
-  <!-- Admin Upload Panel Modal -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal-card">
-      <div class="modal-head">
-        <h3>Upload App to <span class="y-red">Y</span><span class="s-green">Store</span></h3>
-        <button class="close-btn" data-close="adminModal">✕</button>
-      </div>
-
+      <div class="modal-head"><h3>Upload App to <span class="y-red">Y</span><span class="s-green">Store</span></h3><button class="close-btn" data-close="adminModal">✕</button></div>
       <form id="uploadForm">
-        <div class="field">
-          <label>App Name *</label>
-          <input type="text" id="aName" placeholder="e.g. MessTracker" required />
+        <div class="field"><label>App Name *</label><input type="text" id="aName" placeholder="e.g. MessTracker" required /></div>
+        <div class="field-row">
+          <div class="field"><label>Category</label><select id="aCat"><option value="Apps">Apps</option><option value="Tools">Tools</option><option value="Media">Media</option><option value="Games">Games</option></select></div>
+          <div class="field"><label>Version *</label><input type="text" id="aVersion" placeholder="e.g. v1.2" required /></div>
         </div>
         <div class="field-row">
-          <div class="field">
-            <label>Category</label>
-            <select id="aCat">
-              <option value="Apps">Apps</option>
-              <option value="Tools">Tools</option>
-              <option value="Media">Media</option>
-              <option value="Games">Games</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Version *</label>
-            <input type="text" id="aVersion" placeholder="e.g. v1.2" required />
-          </div>
+          <div class="field"><label>Size *</label><input type="text" id="aSize" placeholder="e.g. 5 MB" required /></div>
+          <div class="field"><label>Developer</label><input type="text" id="aDev" value="Tafajjul Ansari" /></div>
         </div>
-        <div class="field-row">
-          <div class="field">
-            <label>Size *</label>
-            <input type="text" id="aSize" placeholder="e.g. 5 MB" required />
-          </div>
-          <div class="field">
-            <label>Developer</label>
-            <input type="text" id="aDev" value="Tafajjul Ansari" />
-          </div>
-        </div>
-        <div class="field">
-          <label>Direct APK Download Link *</label>
-          <input type="url" id="aUrl" placeholder="https://.../app.apk" required />
-        </div>
-        <div class="field">
-          <label>App Icon Image URL (Optional)</label>
-          <input type="url" id="aIcon" placeholder="https://.../icon.png" />
-        </div>
-        <div class="field">
-          <label>Screenshot URLs (comma-separated, optional)</label>
-          <input type="text" id="aShots" placeholder="https://...1.jpg, https://...2.jpg" />
-        </div>
-        <div class="field">
-          <label>What's New (Changelog)</label>
-          <textarea id="aWhatsNew" rows="2" placeholder="- Bug fixes & performance improvements"></textarea>
-        </div>
-        <div class="field">
-          <label>About / Description *</label>
-          <textarea id="aDesc" rows="3" placeholder="App details..." required></textarea>
-        </div>
+        <div class="field"><label>Direct APK Download Link *</label><input type="url" id="aUrl" placeholder="https://.../app.apk" required /></div>
+        <div class="field"><label>App Icon Image URL (Optional)</label><input type="url" id="aIcon" placeholder="https://.../icon.png" /></div>
+        <div class="field"><label>Screenshot URLs (comma-separated, optional)</label><input type="text" id="aShots" placeholder="https://...1.jpg, https://...2.jpg" /></div>
+        <div class="field"><label>What's New (Changelog)</label><textarea id="aWhatsNew" rows="2" placeholder="- Bug fixes & improvements"></textarea></div>
+        <div class="field"><label>About / Description *</label><textarea id="aDesc" rows="3" placeholder="App details..." required></textarea></div>
         <button type="submit" class="install-btn" style="margin-bottom:0;">Publish to YStore</button>
       </form>
-
       <div class="admin-list" id="adminAppList"></div>
     </div>
   </div>
-
   <div class="toast" id="toast"></div>
-
   <footer>
     <div><span class="y-red">Y</span><span class="s-green">Store</span> — Official App Distribution Platform</div>
     <span class="from-tazro">FROM TAZRO</span>
   </footer>
-
   <script>
     const ADMIN_PASS = "YStore@tafa";
     const STORAGE_KEY = "ystore_apps_v1";
-
     let apps = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let activeCat = "All";
-    let tapCount = 0;
-    let tapTimer = null;
-
+    let activeCat = "All", tapCount = 0, tapTimer = null;
     const appsContainer = document.getElementById("appsContainer");
     const homeView = document.getElementById("homeView");
     const detailView = document.getElementById("detailView");
@@ -753,63 +198,26 @@
 
     function showToast(msg) {
       const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
+      t.textContent = msg; t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 2200);
     }
-
-    function saveApps() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
-    }
-
+    function saveApps() { localStorage.setItem(STORAGE_KEY, JSON.stringify(apps)); }
     function getIconHtml(app, cls) {
-      if (app.icon && app.icon.trim()) {
-        return `<img class="${cls}" src="${app.icon.trim()}" alt="${app.name}" onerror="this.style.display='none';" />`;
-      }
-      const initials = (app.name || "YS").slice(0, 2).toUpperCase();
-      return `<div class="${cls}">${initials}</div>`;
+      if (app.icon && app.icon.trim()) return `<img class="${cls}" src="${app.icon.trim()}" alt="${app.name}" onerror="this.style.display='none';" />`;
+      return `<div class="${cls}">${(app.name || "YS").slice(0,2).toUpperCase()}</div>`;
     }
-
     function renderApps() {
       const q = searchInput.value.trim().toLowerCase();
-      const filtered = apps.filter(a => {
-        const matchCat = activeCat === "All" || a.category === activeCat;
-        const matchQ = !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
+      const filtered = apps.filter(a => (activeCat === "All" || a.category === activeCat) && (!q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)));
       if (apps.length === 0) {
-        appsContainer.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-logo"><span class="y-red">Y</span><span class="s-green">S</span></div>
-            <h2>No Apps Uploaded Yet</h2>
-            <p>Apps will appear here as soon as they are published to <strong><span class="y-red">Y</span><span class="s-green">Store</span></strong>.</p>
-          </div>
-        `;
+        appsContainer.innerHTML = `<div class="empty-state"><div class="empty-logo"><span class="y-red">Y</span><span class="s-green">S</span></div><h2>No Apps Uploaded Yet</h2><p>Apps will appear here as soon as they are published to <strong><span class="y-red">Y</span><span class="s-green">Store</span></strong>.</p></div>`;
         return;
       }
-
       if (filtered.length === 0) {
         appsContainer.innerHTML = `<div class="empty-state"><h2>No results found</h2><p>Try a different search or category.</p></div>`;
         return;
       }
-
-      appsContainer.innerHTML = `<div class="app-grid">${filtered.map(app => `
-        <div class="app-card" data-id="${app.id}">
-          ${getIconHtml(app, "app-icon")}
-          <div class="app-info">
-            <h3>${app.name}</h3>
-            <div class="app-meta">${app.category} &bull; ${app.version}</div>
-            <div class="app-mini-stats">
-              <span>${app.size}</span>
-              <span>&bull;</span>
-              <span>${app.downloads || 0} DL</span>
-            </div>
-          </div>
-          <a class="btn-pill" href="${app.url}" download onclick="event.stopPropagation(); bumpDownload('${app.id}')">Get</a>
-        </div>
-      `).join("")}</div>`;
-
+      appsContainer.innerHTML = `<div class="app-grid">${filtered.map(app => `<div class="app-card" data-id="${app.id}">${getIconHtml(app, "app-icon")}<div class="app-info"><h3>${app.name}</h3><div class="app-meta">${app.category} &bull; ${app.version}</div><div class="app-mini-stats"><span>${app.size}</span><span>&bull;</span><span>${app.downloads || 0} DL</span></div></div><a class="btn-pill" href="${app.url}" download onclick="event.stopPropagation(); bumpDownload('${app.id}')">Get</a></div>`).join("")}</div>`;
       document.querySelectorAll(".app-card").forEach(card => {
         card.addEventListener("click", () => {
           const app = apps.find(x => x.id === card.dataset.id);
@@ -817,22 +225,16 @@
         });
       });
     }
-
     function bumpDownload(id) {
       const app = apps.find(x => x.id === id);
       if (!app) return;
       app.downloads = (app.downloads || 0) + 1;
       saveApps();
-      if (detailView.classList.contains("open")) {
-        document.getElementById("dDownloads").textContent = app.downloads;
-      }
-      renderApps();
-      showToast("Download started!");
+      if (detailView.classList.contains("open")) document.getElementById("dDownloads").textContent = app.downloads;
+      renderApps(); showToast("Download started!");
     }
-
     function openDetail(app) {
-      const dIcon = document.getElementById("dIcon");
-      dIcon.outerHTML = getIconHtml(app, "detail-icon").replace('class="detail-icon"', 'id="dIcon" class="detail-icon"');
+      document.getElementById("dIcon").outerHTML = getIconHtml(app, "detail-icon").replace('class="detail-icon"', 'id="dIcon" class="detail-icon"');
       document.getElementById("dName").textContent = app.name;
       document.getElementById("dDev").textContent = app.dev || "Tafajjul Ansari";
       document.getElementById("dVersion").textContent = app.version;
@@ -840,127 +242,65 @@
       document.getElementById("dDownloads").textContent = app.downloads || 0;
       document.getElementById("dWhatsNew").textContent = app.whatsNew || "Initial release on YStore.";
       document.getElementById("dDesc").textContent = app.desc;
-
       const dlBtn = document.getElementById("dDownloadBtn");
-      dlBtn.href = app.url;
-      dlBtn.onclick = () => bumpDownload(app.id);
-
+      dlBtn.href = app.url; dlBtn.onclick = () => bumpDownload(app.id);
       const shotsEl = document.getElementById("dShots");
       if (app.shots && app.shots.length > 0) {
         shotsEl.innerHTML = app.shots.map(s => `<img class="shot-img" src="${s.trim()}" alt="Screenshot" />`).join("");
         shotsEl.style.display = "flex";
-      } else {
-        shotsEl.innerHTML = "";
-        shotsEl.style.display = "none";
-      }
-
-      homeView.style.display = "none";
-      detailView.classList.add("open");
-      window.scrollTo(0, 0);
+      } else { shotsEl.innerHTML = ""; shotsEl.style.display = "none"; }
+      homeView.style.display = "none"; detailView.classList.add("open"); window.scrollTo(0, 0);
     }
-
-    function closeDetail() {
-      detailView.classList.remove("open");
-      homeView.style.display = "block";
-    }
-
+    function closeDetail() { detailView.classList.remove("open"); homeView.style.display = "block"; }
     document.getElementById("backHomeBtn").addEventListener("click", closeDetail);
     document.getElementById("homeBrand").addEventListener("click", closeDetail);
-
-    // Category tabs
     document.getElementById("catTabs").addEventListener("click", e => {
       if (!e.target.classList.contains("tab")) return;
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      e.target.classList.add("active");
-      activeCat = e.target.dataset.cat;
-      renderApps();
+      e.target.classList.add("active"); activeCat = e.target.dataset.cat; renderApps();
     });
-
     searchInput.addEventListener("input", renderApps);
-
-    // Secret Triple-Tap on Search Icon
     document.getElementById("searchIconBtn").addEventListener("click", () => {
-      tapCount++;
-      clearTimeout(tapTimer);
+      tapCount++; clearTimeout(tapTimer);
       if (tapCount >= 3) {
         tapCount = 0;
         document.getElementById("adminPassInput").value = "";
         document.getElementById("passError").style.display = "none";
         document.getElementById("passModal").classList.add("open");
-      } else {
-        tapTimer = setTimeout(() => { tapCount = 0; }, 650);
-      }
+      } else { tapTimer = setTimeout(() => { tapCount = 0; }, 650); }
     });
-
-    // Close modals
     document.querySelectorAll("[data-close]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById(btn.dataset.close).classList.remove("open");
-      });
+      btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("open"));
     });
-
-    // Password check
     document.getElementById("verifyPassBtn").addEventListener("click", () => {
-      const val = document.getElementById("adminPassInput").value;
-      if (val === ADMIN_PASS) {
+      if (document.getElementById("adminPassInput").value === ADMIN_PASS) {
         document.getElementById("passModal").classList.remove("open");
-        renderAdminList();
-        document.getElementById("adminModal").classList.add("open");
-      } else {
-        document.getElementById("passError").style.display = "block";
-      }
+        renderAdminList(); document.getElementById("adminModal").classList.add("open");
+      } else { document.getElementById("passError").style.display = "block"; }
     });
-
-    // Admin upload form
     document.getElementById("uploadForm").addEventListener("submit", e => {
       e.preventDefault();
       const shotsRaw = document.getElementById("aShots").value.trim();
       const newApp = {
-        id: "app_" + Date.now(),
-        name: document.getElementById("aName").value.trim(),
-        category: document.getElementById("aCat").value,
-        version: document.getElementById("aVersion").value.trim(),
-        size: document.getElementById("aSize").value.trim(),
-        dev: document.getElementById("aDev").value.trim() || "Tafajjul Ansari",
-        url: document.getElementById("aUrl").value.trim(),
-        icon: document.getElementById("aIcon").value.trim(),
-        shots: shotsRaw ? shotsRaw.split(",").filter(Boolean) : [],
-        whatsNew: document.getElementById("aWhatsNew").value.trim(),
-        desc: document.getElementById("aDesc").value.trim(),
-        downloads: 0
+        id: "app_" + Date.now(), name: document.getElementById("aName").value.trim(),
+        category: document.getElementById("aCat").value, version: document.getElementById("aVersion").value.trim(),
+        size: document.getElementById("aSize").value.trim(), dev: document.getElementById("aDev").value.trim() || "Tafajjul Ansari",
+        url: document.getElementById("aUrl").value.trim(), icon: document.getElementById("aIcon").value.trim(),
+        shots: shotsRaw ? shotsRaw.split(",").filter(Boolean) : [], whatsNew: document.getElementById("aWhatsNew").value.trim(),
+        desc: document.getElementById("aDesc").value.trim(), downloads: 0
       };
-      apps.unshift(newApp);
-      saveApps();
-      renderApps();
-      renderAdminList();
-      e.target.reset();
-      document.getElementById("aDev").value = "Tafajjul Ansari";
+      apps.unshift(newApp); saveApps(); renderApps(); renderAdminList();
+      e.target.reset(); document.getElementById("aDev").value = "Tafajjul Ansari";
       showToast(newApp.name + " published to YStore!");
     });
-
     function renderAdminList() {
       const list = document.getElementById("adminAppList");
-      if (apps.length === 0) {
-        list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;text-align:center;">No apps published yet.</div>`;
-        return;
-      }
-      list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;margin-bottom:8px;">Published Apps (${apps.length})</div>` +
-        apps.map(a => `
-          <div class="admin-item">
-            <span><strong>${a.name}</strong> (${a.version})</span>
-            <button class="btn-del" onclick="deleteApp('${a.id}')">Delete</button>
-          </div>
-        `).join("");
+      if (apps.length === 0) { list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;text-align:center;">No apps published yet.</div>`; return; }
+      list.innerHTML = `<div style="font-size:12px;color:#a1a1aa;margin-bottom:8px;">Published Apps (${apps.length})</div>` + apps.map(a => `<div class="admin-item"><span><strong>${a.name}</strong> (${a.version})</span><button class="btn-del" onclick="deleteApp('${a.id}')">Delete</button></div>`).join("");
     }
-
     function deleteApp(id) {
-      apps = apps.filter(a => a.id !== id);
-      saveApps();
-      renderApps();
-      renderAdminList();
-      showToast("App removed.");
+      apps = apps.filter(a => a.id !== id); saveApps(); renderApps(); renderAdminList(); showToast("App removed.");
     }
-
     renderApps();
   </script>
 </body>
