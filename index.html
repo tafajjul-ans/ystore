@@ -274,8 +274,13 @@
       document.getElementById("dWhatsNew").textContent = item.whatsNew || "Initial release on YStore.";
       document.getElementById("dDesc").textContent = item.desc;
       const dlBtn = document.getElementById("dDownloadBtn");
-      dlBtn.href = item.url;
-      dlBtn.onclick = () => bumpDownload(item.id);
+      dlBtn.href = "javascript:void(0)";
+      dlBtn.removeAttribute("download");
+      dlBtn.onclick = (e) => {
+        e.preventDefault();
+        bumpDownload(item.id);
+        ystoreStartDownload(item.url, dlBtn);
+      };
       const shotsEl = document.getElementById("dShots");
       if (item.shots && item.shots.length > 0) {
         shotsEl.innerHTML = item.shots.map(s => `<img class="shot-img" src="${s.trim()}" alt="Screenshot" />`).join("");
