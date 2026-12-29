@@ -242,7 +242,7 @@
         appsContainer.innerHTML = `<div class="empty-state"><h2>No results found</h2><p>Try a different search or category.</p></div>`;
         return;
       }
-      appsContainer.innerHTML = `<div class="app-grid">${filtered.map(item => `<div class="app-card" data-id="${item.id}">${getIconHtml(item, "app-icon")}<div class="app-info"><h3>${item.name}</h3><div class="app-meta">${item.category} &bull; ${item.version}</div><div class="app-mini-stats"><span>${item.size}</span><span>&bull;</span><span>${item.downloads || 0} DL</span></div></div><a class="btn-pill" href="${item.url}" download data-dl="${item.id}">Get</a></div>`).join("")}</div>`;
+      appsContainer.innerHTML = `<div class="app-grid">${filtered.map(item => `<div class="app-card" data-id="${item.id}">${getIconHtml(item, "app-icon")}<div class="app-info"><h3>${item.name}</h3><div class="app-meta">${item.category} &bull; ${item.version}</div><div class="app-mini-stats"><span>${item.size}</span><span>&bull;</span><span>${item.downloads || 0} DL</span></div></div></div>`).join("")}</div>`;
 
       document.querySelectorAll(".app-card").forEach(card => {
         card.addEventListener("click", () => {
